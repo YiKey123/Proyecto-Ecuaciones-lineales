@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resolución de Sistemas Lineales 3x3 - Optimización IA</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1, h2 { color: #2c3e50; }
+        .grid { display: flex; gap: 20px; flex-wrap: wrap; }
+        .matrix-input, .visualization { flex: 1; min-width: 300px; }
+        input { width: 60px; padding: 8px; margin: 5px; text-align: center; border: 1px solid #ccc; border-radius: 4px; font-weight: bold;}
+        .row { display: flex; align-items: center; justify-content: center; }
+        .equals { margin: 0 15px; font-weight: bold; font-size: 20px; }
+        button { display: block; width: 100%; padding: 12px; margin-top: 20px; background-color: #3498db; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; transition: background 0.3s;}
+        button:hover { background-color: #2980b9; }
+        .results { margin-top: 20px; padding: 15px; background: #e8f8f5; border-left: 5px solid #1abc9c; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Modelado de Recursos en IA (Visualizador 3D)</h1>
+    <p>Ingresa los coeficientes del sistema 3x3 para determinar la asignación de recursos. Modifica los valores para probar el <b>Caso Ideal</b> o el <b>Caso Mal Condicionado</b>.</p>
+    
+    <div class="grid">
+        <div class="matrix-input">
+            <h2>Sistema de Ecuaciones (Ax = b)</h2>
+            <div id="matrix-container">
+                <div class="row">
+                    <input type="number" id="a00" value="4" step="any"> x₁ + 
+                    <input type="number" id="a01" value="-1" step="any"> x₂ + 
+                    <input type="number" id="a02" value="0" step="any"> x₃ 
+                    <span class="equals">=</span>
+                    <input type="number" id="b0" value="3" step="any">
+                </div>
+                <div class="row">
+                    <input type="number" id="a10" value="-1" step="any"> x₁ + 
+                    <input type="number" id="a11" value="4" step="any"> x₂ + 
+                    <input type="number" id="a12" value="-1" step="any"> x₃ 
+                    <span class="equals">=</span>
+                    <input type="number" id="b1" value="2" step="any">
+                </div>
+                <div class="row">
+                    <input type="number" id="a20" value="0" step="any"> x₁ + 
+                    <input type="number" id="a21" value="-1" step="any"> x₂ + 
+                    <input type="number" id="a22" value="4" step="any"> x₃ 
+                    <span class="equals">=</span>
+                    <input type="number" id="b2" value="3" step="any">
+                </div>
+            </div>
+            <button onclick="solveAndPlot()">Resolver y Graficar Planos</button>
+            
+            <div id="result-box" class="results" style="display: none;">
+                <h3>Solución Exacta:</h3>
+                <p>x₁ (VRAM) = <span id="res-x1"></span> TB</p>
+                <p>x₂ (Cómputo) = <span id="res-x2"></span> PFLOPs</p>
+                <p>x₃ (Red) = <span id="res-x3"></span> Tbps</p>
+            </div>
+        </div>
+
+        <div class="visualization">
+            <h2>Intersección 3D</h2>
+            <div id="plot-div" style="width:100%; height:400px;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function getVal(id) { return parseFloat(document.getElementById(id).value); }
+
+    function solveAndPlot() {
+        // Read Matrix A and Vector b
+        let A = [
+            [getVal('a00'), getVal('a01'), getVal('a02')],
+            [getVal('a10'), getVal('a11'), getVal('a12')],
+            [getVal('a20'), getVal('a21'), getVal('a22')]
+        ];
+        let b = [getVal('b0'), getVal('b1'), getVal('b2')];
+
+        // Cramer's rule for exact solution
+        let detA = determinant(A);
+        if (Math.abs(detA) < 1e-10) {
+            alert("El sistema es singular o las matrices son colineales. ¡No hay solución única!");
+            return;
+        }
+
+        let x1 = determinant([[b[0], A[0][1], A[0][2]], [b[1], A[1][1], A[1][2]], [b[2], A[2][1], A[2][2]]]) / detA;
+        let x2 = determinant([[A[0][0], b[0], A[0][2]], [A[1][0], b[1], A[1][2]], [A[2][0], b[2], A[2][2]]]) / detA;
+        let x3 = determinant([[A[0][0], A[0][1], b[0]], [A[1][0], A[1][1], b[1]], [A[2][0], A[2][1], b[2]]]) / detA;
+
+        document.getElementById('res-x1').innerText = x1.toFixed(4);
+        document.getElementById('res-x2').innerText = x2.toFixed(4);
+        document.getElementById('res-x3').innerText = x3.toFixed(4);
+        document.getElementById('result-box').style.display = 'block';
+
+        plotPlanes(A, b, [x1, x2, x3]);
+    }
+
+    function determinant(M) {
+        return M[0][0]*(M[1][1]*M[2][2] - M[1][2]*M[2][1]) - 
+               M[0][1]*(M[1][0]*M[2][2] - M[1][2]*M[2][0]) + 
+               M[0][2]*(M[1][0]*M[2][1] - M[1][1]*M[2][0]);
+    }
+
+    function plotPlanes(A, b, sol) {
+        let size = 5; // grid size around solution
+        let x_vals = [sol[0] - size, sol[0] + size];
+        let y_vals = [sol[1] - size, sol[1] + size];
+        
+        let traces = [];
+        let colors = ['rgba(231, 76, 60, 0.6)', 'rgba(52, 152, 219, 0.6)', 'rgba(46, 204, 113, 0.6)'];
+
+        for(let i=0; i<3; i++) {
+            let z_data = [];
+            for(let y of y_vals) {
+                let row = [];
+                for(let x of x_vals) {
+                    // z = (b - a1*x - a2*y) / a3
+                    if (Math.abs(A[i][2]) > 1e-6) {
+                        let z = (b[i] - A[i][0]*x - A[i][1]*y) / A[i][2];
+                        row.push(z);
+                    } else { row.push(null); }
+                }
+                z_data.push(row);
+            }
+            if(Math.abs(A[i][2]) > 1e-6) {
+                traces.push({
+                    z: z_data, x: x_vals, y: y_vals, type: 'surface',
+                    showscale: false, surfacecolor: [[i, i], [i, i]],
+                    colorscale: [[0, colors[i]], [1, colors[i]]], name: `Ecuación ${i+1}`
+                });
+            }
+        }
+
+        // Add intersection point
+        traces.push({
+            x: [sol[0]], y: [sol[1]], z: [sol[2]],
+            mode: 'markers', type: 'scatter3d',
+            marker: { color: 'black', size: 6, symbol: 'circle' },
+            name: 'Solución Exacta'
+        });
+
+        let layout = {
+            margin: { l: 0, r: 0, b: 0, t: 0 },
+            scene: { xaxis: {title: 'x1 (VRAM)'}, yaxis: {title: 'x2 (Cómputo)'}, zaxis: {title: 'x3 (Red)'} }
+        };
+
+        Plotly.newPlot('plot-div', traces, layout);
+    }
+
+    // Initial render
+    window.onload = solveAndPlot;
+</script>
+
+</body>
+</html>
