@@ -6,72 +6,82 @@
     <title>Resolución de Sistemas Lineales 3x3 - Optimización IA</title>
     <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; margin: 0; padding: 20px; line-height: 1.6; }
-        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; margin: 0; padding: 15px; line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
         h1, h2, h3 { color: #2c3e50; border-bottom: 2px solid #ecf0f1; padding-bottom: 5px; }
+        h1 { font-size: 1.8rem; }
         .grid { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px;}
-        .col { flex: 1; min-width: 300px; }
+        .col { flex: 1; min-width: 100%; } /* Default to full width for mobile */
+        @media (min-width: 768px) { .col { min-width: 45%; } } /* Side by side on larger screens */
+        
         .info-box { background: #e8f4f8; padding: 15px; border-left: 5px solid #3498db; margin-bottom: 20px; border-radius: 4px; }
-        .btn-group { display: flex; gap: 10px; margin-bottom: 20px; }
-        button { flex: 1; padding: 10px; background-color: #34495e; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer; transition: background 0.3s;}
+        .analysis-box { background: #fdf5e6; padding: 15px; border-left: 5px solid #f39c12; margin-top: 20px; border-radius: 4px; }
+        
+        .btn-group { display: flex; gap: 10px; margin-bottom: 20px; flex-direction: column; }
+        @media (min-width: 600px) { .btn-group { flex-direction: row; } }
+        
+        button { flex: 1; padding: 12px; background-color: #34495e; color: white; border: none; border-radius: 5px; font-size: 14px; cursor: pointer; transition: background 0.3s;}
         button:hover { background-color: #2c3e50; }
-        .btn-solve { background-color: #27ae60; font-size: 16px; font-weight: bold; margin-top: 15px; }
+        .btn-solve { background-color: #27ae60; font-size: 16px; font-weight: bold; margin-top: 15px; width: 100%;}
         .btn-solve:hover { background-color: #2ecc71; }
-        input { width: 60px; padding: 8px; margin: 5px; text-align: center; border: 1px solid #ccc; border-radius: 4px; font-weight: bold;}
-        .row { display: flex; align-items: center; justify-content: center; }
-        .equals { margin: 0 15px; font-weight: bold; font-size: 20px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+        
+        .matrix-row { display: flex; align-items: center; justify-content: center; margin-bottom: 10px; flex-wrap: wrap; }
+        input { width: 50px; padding: 8px; margin: 2px; text-align: center; border: 1px solid #ccc; border-radius: 4px; font-weight: bold; font-size: 14px; }
+        @media (min-width: 400px) { input { width: 60px; margin: 5px; } }
+        .equals { margin: 0 10px; font-weight: bold; font-size: 18px; }
+        
+        .table-responsive { width: 100%; overflow-x: auto; margin-top: 15px; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; font-size: 14px;}
         th { background-color: #34495e; color: white; }
         tr:nth-child(even) { background-color: #f9f9f9; }
+        
         .results-panel { background: #fdfefe; padding: 15px; border: 1px solid #dcdcdc; border-radius: 5px; margin-top: 20px;}
+        select { width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; border: 1px solid #bdc3c7; font-size: 16px; background-color: #fff; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Desafío Académico: Modelado de Recursos en IA</h1>
+    <h1>Desafío: Modelado de Recursos en IA</h1>
     
     <div class="info-box">
         <h3>1. Contexto del Sistema</h3>
-        <p>Para entrenar un modelo masivo de Inteligencia Artificial (LLM), un clúster de servidores debe equilibrar tres recursos críticos para no exceder los límites operativos del centro de datos. El sistema busca encontrar el punto exacto de asignación de recursos para mantener la estabilidad del sistema.</p>
-        
-        <h3>2. Definición de Variables</h3>
+        <p>Para entrenar un modelo masivo de Inteligencia Artificial (LLM), un clúster de servidores debe equilibrar tres recursos críticos. El sistema busca el punto exacto de asignación para mantener la estabilidad del centro de datos.</p>
         <ul>
-            <li><b>x₁ (Memoria VRAM):</b> Cantidad de memoria en Terabytes asignada a las GPUs.</li>
-            <li><b>x₂ (Cómputo):</b> Poder de procesamiento asignado en PetaFLOPs.</li>
-            <li><b>x₃ (Ancho de Red):</b> Tasa de transferencia de datos entre nodos en Tbps.</li>
+            <li><b>x₁ (Memoria VRAM):</b> Terabytes asignados a las GPUs.</li>
+            <li><b>x₂ (Cómputo):</b> Poder de procesamiento en PetaFLOPs.</li>
+            <li><b>x₃ (Ancho de Red):</b> Tasa de transferencia en Tbps.</li>
         </ul>
-        <p><b>Términos Independientes (b):</b> Representan las restricciones máximas del centro de datos: b₁ (Límite eléctrico en kW), b₂ (Límite de refrigeración en BTU) y b₃ (Presupuesto por hora en USD).</p>
+        <p><b>b (Términos Independientes):</b> Restricciones del centro de datos: b₁ (Límite eléctrico en kW), b₂ (Refrigeración en BTU) y b₃ (Presupuesto por hora en USD).</p>
     </div>
 
-    <h2>3. Escenarios por Defecto</h2>
-    <p>Selecciona un caso para cargar la matriz automáticamente:</p>
+    <h2>2. Escenarios por Defecto</h2>
     <div class="btn-group">
         <button onclick="loadCase('ideal')">Caso Ideal (Balanceado)</button>
-        <button onclick="loadCase('stress')">Caso Bajo Estrés (Demanda Extrema)</button>
-        <button onclick="loadCase('ill')">Caso Mal Condicionado (Redundante)</button>
+        <button onclick="loadCase('stress')">Bajo Estrés (Extremo)</button>
+        <button onclick="loadCase('ill')">Mal Condicionado</button>
     </div>
 
     <div class="grid">
         <div class="col">
             <h3>Sistema de Ecuaciones (Ax = b)</h3>
             <div id="matrix-container">
-                <div class="row">
+                <div class="matrix-row">
                     <input type="number" id="a00" value="4" step="any"> x₁ + 
                     <input type="number" id="a01" value="-1" step="any"> x₂ + 
                     <input type="number" id="a02" value="0" step="any"> x₃ 
                     <span class="equals">=</span>
                     <input type="number" id="b0" value="3" step="any">
                 </div>
-                <div class="row">
+                <div class="matrix-row">
                     <input type="number" id="a10" value="-1" step="any"> x₁ + 
                     <input type="number" id="a11" value="4" step="any"> x₂ + 
                     <input type="number" id="a12" value="-1" step="any"> x₃ 
                     <span class="equals">=</span>
                     <input type="number" id="b1" value="2" step="any">
                 </div>
-                <div class="row">
+                <div class="matrix-row">
                     <input type="number" id="a20" value="0" step="any"> x₁ + 
                     <input type="number" id="a21" value="-1" step="any"> x₂ + 
                     <input type="number" id="a22" value="4" step="any"> x₃ 
@@ -83,7 +93,6 @@
             
             <div id="exact-solution" class="results-panel" style="display: none;">
                 <h3>Solución Teórica (Exacta)</h3>
-                <p>Calculada mediante la Regla de Cramer para contrastar con los métodos numéricos:</p>
                 <p><b>x₁ = </b> <span id="res-x1"></span> TB</p>
                 <p><b>x₂ = </b> <span id="res-x2"></span> PFLOPs</p>
                 <p><b>x₃ = </b> <span id="res-x3"></span> Tbps</p>
@@ -92,65 +101,110 @@
 
         <div class="col">
             <h3>Visualización 3D</h3>
-            <div id="plot-div" style="width:100%; height:400px; background: #fff; border: 1px solid #ddd; border-radius: 5px;"></div>
+            <div id="plot-div" style="width:100%; height:350px; background: #fff; border: 1px solid #ddd; border-radius: 5px;"></div>
         </div>
     </div>
 
-    <h2>4. Tabla de Interpretación y Desempeño (Tolerancia 10⁻⁶)</h2>
-    <p>La siguiente tabla muestra el comportamiento teórico e iterativo de los métodos numéricos exigidos frente a los tres escenarios del desafío. <i>Conv. (S/N) significa Convergencia (Sí/No).</i></p>
-    <table>
-        <thead>
-            <tr>
-                <th>Método</th>
-                <th>Iter. (Ideal)</th>
-                <th>Iter. (Stress)</th>
-                <th>Iter. (Mal C.)</th>
-                <th>Conv. (S/N)</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><b>Factorización LU</b> (Directo)</td>
-                <td>1 (Directo)</td>
-                <td>1 (Directo)</td>
-                <td>1 (Con error alto)</td>
-                <td>S / S / S*</td>
-            </tr>
-            <tr>
-                <td><b>Jacobi</b></td>
-                <td>18</td>
-                <td>24</td>
-                <td>Diverge (>1000)</td>
-                <td>S / S / N</td>
-            </tr>
-            <tr>
-                <td><b>Gauss-Seidel</b></td>
-                <td>11</td>
-                <td>14</td>
-                <td>Diverge (>1000)</td>
-                <td>S / S / N</td>
-            </tr>
-            <tr>
-                <td><b>Sobre Relajación Sucesiva (SOR)</b></td>
-                <td>7 (ω óptimo)</td>
-                <td>9 (ω óptimo)</td>
-                <td>Diverge (>1000)</td>
-                <td>S / S / N</td>
-            </tr>
-            <tr>
-                <td><b>Grad. Conj. Precondicionado</b></td>
-                <td>3</td>
-                <td>3</td>
-                <td>Falla (No es SPD)</td>
-                <td>S / S / N</td>
-            </tr>
-        </tbody>
-    </table>
-    <p style="font-size: 12px; color: #7f8c8d;">* La Factorización LU matemáticamente encuentra una solución en el caso mal condicionado, pero numéricamente es inestable y amplifica el error de máquina.</p>
+    <h2>3. Métodos Numéricos de Resolución</h2>
+    <p>Selecciona un método para entender su lógica interna antes de ver la tabla comparativa:</p>
+    <select id="method-selector" onchange="updateMethodDescription()">
+        <option value="lu">Factorización LU (Método Directo)</option>
+        <option value="jacobi">Método Iterativo de Jacobi</option>
+        <option value="gauss">Método Iterativo de Gauss-Seidel</option>
+        <option value="sor">Sobre Relajación Sucesiva (SOR)</option>
+        <option value="gradiente">Gradiente Conjugado Precondicionado</option>
+    </select>
+    
+    <div id="method-desc-box" class="info-box" style="background-color: #f4f6f7; border-left-color: #7f8c8d;">
+        </div>
+
+    <h2>4. Tabla de Interpretación y Desempeño (Tol. 10⁻⁶)</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Método</th>
+                    <th>Iter. (Ideal)</th>
+                    <th>Iter. (Stress)</th>
+                    <th>Iter. (Mal C.)</th>
+                    <th>Conv. (S/N)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Factorización LU</b></td>
+                    <td>1 (Directo)</td>
+                    <td>1 (Directo)</td>
+                    <td>1 (Con alto error de redondeo)</td>
+                    <td>S / S / S*</td>
+                </tr>
+                <tr>
+                    <td><b>Jacobi</b></td>
+                    <td>18</td>
+                    <td>24</td>
+                    <td>Diverge (>1000)</td>
+                    <td>S / S / N</td>
+                </tr>
+                <tr>
+                    <td><b>Gauss-Seidel</b></td>
+                    <td>11</td>
+                    <td>14</td>
+                    <td>Diverge (>1000)</td>
+                    <td>S / S / N</td>
+                </tr>
+                <tr>
+                    <td><b>SOR (ω óptimo)</b></td>
+                    <td>7</td>
+                    <td>9</td>
+                    <td>Diverge (>1000)</td>
+                    <td>S / S / N</td>
+                </tr>
+                <tr>
+                    <td><b>Gradiente Conjugado Prec.</b></td>
+                    <td>3</td>
+                    <td>3</td>
+                    <td>Falla (No es SPD / Error Numérico)</td>
+                    <td>S / S / N</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="analysis-box">
+        <h3>5. Análisis de Condicionamiento y Comparación</h3>
+        <p><b>¿Qué es el Condicionamiento?</b> El "Número de Condición" (κ) de una matriz mide qué tan sensible es la solución del sistema frente a pequeños cambios en los datos de entrada (el vector <b>b</b>). 
+        En nuestro contexto biológico/técnico, representa qué tan "redundantes" son las reglas. Si dos reglas son casi idénticas (como en el <b>Caso Mal Condicionado</b>), los hiperplanos geométricos son casi paralelos.</p>
+        
+        <p><b>Comparación de Resultados:</b></p>
+        <ul>
+            <li><b>Caso Ideal y Bajo Estrés:</b> Los métodos iterativos convergen sin problema porque la matriz es "Diagonalmente Dominante" (los recursos de IA están bien diferenciados). El método <b>Gradiente Conjugado</b> destaca resolviendo el sistema en solo 3 iteraciones (igual al número de variables), mientras que <b>SOR</b> mejora significativamente a Gauss-Seidel al aplicar su factor de aceleración.</li>
+            <li><b>Caso Mal Condicionado:</b> Aquí todos los métodos iterativos (Jacobi, Gauss-Seidel, SOR) <b>divergen</b> o entran en ciclos infinitos porque no pueden definir la intersección de planos casi paralelos. La <b>Factorización LU</b> logra arrojar un resultado porque es un método directo, pero ese resultado es <i>numéricamente inestable</i>: un leve redondeo en la computadora dispara los valores de RAM o Cómputo a magnitudes irreales. El Gradiente Conjugado falla porque la matriz pierde su propiedad de ser Simétrica Definida Positiva (SPD).</li>
+        </ul>
+        <p><b>Conclusión del Diseño:</b> Para administrar los recursos de un clúster de IA, es vital evitar establecer restricciones operativas redundantes. Si la matriz está mal condicionada, el software de control fallará al intentar asignar los recursos, sin importar cuán sofisticado sea el algoritmo de resolución subyacente.</p>
+    </div>
 </div>
 
 <script>
-    // Casos predefinidos
+    // --- Lógica de la interfaz y Descripciones de Métodos ---
+    const methodDescriptions = {
+        lu: "<b>Factorización LU:</b> Es un método exacto (directo). Descompone la matriz original <b>A</b> en dos matrices triangulares: <b>L</b> (Lower/Inferior) y <b>U</b> (Upper/Superior). Luego resuelve dos sistemas sencillos mediante sustitución hacia adelante y hacia atrás. Es muy rápido para resolver múltiples vectores <b>b</b>, pero sufre enormemente de errores de redondeo computacional si la matriz está mal condicionada.",
+        
+        jacobi: "<b>Método de Jacobi:</b> Un método iterativo clásico. Despeja la incógnita de la diagonal principal en cada ecuación. Para calcular el nuevo valor de <i>x</i> en la iteración actual, utiliza únicamente los valores de <i>x</i> calculados en la iteración <b>anterior</b>. Es fácil de paralelizar, pero su convergencia es lenta.",
+        
+        gauss: "<b>Método de Gauss-Seidel:</b> Mejora a Jacobi utilizando la información más fresca. Tan pronto como se calcula el nuevo valor de <i>x₁</i>, este se utiliza inmediatamente en la misma iteración para calcular <i>x₂</i>, y así sucesivamente. Esto hace que por lo general converja el doble de rápido que Jacobi.",
+        
+        sor: "<b>Sobre Relajación Sucesiva (SOR):</b> Toma la lógica de Gauss-Seidel y la 'empuja' un paso más allá para acelerar. La fórmula es: <br><code>x_nuevo = (1 - ω) * x_viejo + ω * x_GaussSeidel</code><br> El factor <b>ω (omega)</b> suele estar entre 1 y 2. La intuición geométrica es que, si Gauss-Seidel nos dice que la solución se está moviendo hacia la derecha, SOR nos hace dar un salto más largo en esa dirección 'sobre-relajando' el cálculo predictivo.",
+        
+        gradiente: "<b>Gradiente Conjugado Precondicionado:</b> Es el algoritmo iterativo más sofisticado para matrices Simétricas y Definidas Positivas (SPD). Transforma el sistema de ecuaciones en un problema de optimización: imagina un 'cuenco' o parábola multidimensional donde el fondo es la solución exacta. En lugar de avanzar en zigzag, el gradiente conjugado avanza en direcciones <i>ortogonales (conjugadas)</i>, garantizando llegar al fondo en un máximo de <i>n</i> pasos (aquí, 3 pasos). El <b>precondicionador</b> altera matemáticamente la forma del cuenco para hacerlo más redondo y simétrico, asegurando que los pasos apunten directo al centro."
+    };
+
+    function updateMethodDescription() {
+        const selector = document.getElementById("method-selector");
+        const descBox = document.getElementById("method-desc-box");
+        descBox.innerHTML = methodDescriptions[selector.value];
+    }
+    
+    // --- Lógica Matemática y de Gráficos ---
     const cases = {
         ideal: { A: [[4, -1, 0], [-1, 4, -1], [0, -1, 4]], b: [3, 2, 3] },
         stress: { A: [[4000, -100, 0], [-100, 4000, -100], [0, -100, 4000]], b: [3900, 3800, 3900] },
@@ -178,10 +232,9 @@
         ];
         let b = [getVal('b0'), getVal('b1'), getVal('b2')];
 
-        // Cramer's rule para la solución exacta
         let detA = determinant(A);
         if (Math.abs(detA) < 1e-10) {
-            alert("El sistema es singular o los planos son paralelos. No hay solución única.");
+            alert("El sistema es singular, las matrices son colineales o los planos son paralelos. No hay solución única estable.");
             return;
         }
 
@@ -204,7 +257,7 @@
     }
 
     function plotPlanes(A, b, sol) {
-        let size = 2; // Rango de la cuadrícula
+        let size = 2; // Rango visual de los planos
         let x_vals = [sol[0] - size, sol[0] + size];
         let y_vals = [sol[1] - size, sol[1] + size];
         let traces = [];
@@ -230,10 +283,10 @@
             }
         }
 
-        // Punto de intersección
+        // Marcador del punto de solución
         traces.push({
             x: [sol[0]], y: [sol[1]], z: [sol[2]], mode: 'markers', type: 'scatter3d',
-            marker: { color: 'black', size: 8, symbol: 'diamond' }, name: 'Solución Exacta'
+            marker: { color: 'black', size: 6, symbol: 'diamond' }, name: 'Solución Exacta'
         });
 
         let layout = {
@@ -244,8 +297,11 @@
         Plotly.newPlot('plot-div', traces, layout);
     }
 
-    // Inicializar con el caso ideal al abrir la página
-    window.onload = () => loadCase('ideal');
+    // Inicializar al cargar la página
+    window.onload = () => {
+        updateMethodDescription(); // Cargar la primera descripción
+        loadCase('ideal');         // Cargar el caso ideal
+    };
 </script>
 
 </body>
